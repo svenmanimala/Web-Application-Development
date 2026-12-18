@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux Terminal Command Coach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <span>&gt;_</span>
+        </div>
+        <div class="brand-text">
+          <h1>Linux Terminal Command Coach</h1>
+          <p>Safe Simulated CLI Sandbox &amp; Interactive Flag Inspector</p>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-pill" title="Experience Points">
+          <span class="stat-label">XP</span>
+          <span class="stat-val accent" id="xp-value">0</span>
+        </div>
+        <div class="stat-pill" title="Current Task Streak">
+          <span class="stat-label">Streak</span>
+          <span class="stat-val" id="streak-value">0</span>
+        </div>
+        <div class="stat-pill" title="Completed Tasks">
+          <span class="stat-label">Tasks</span>
+          <span class="stat-val" id="completed-value">0/14</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="reset-progress-btn" title="Reset XP, streaks, and completed tasks">
+          Reset Progress
+        </button>
+      </div>
+    </header>
+
+    <!-- Two-Column Workspace -->
+    <main class="workspace">
+      <!-- Left / Main Panel: Interactive Simulated Terminal -->
+      <section class="panel terminal-panel" id="terminal-panel" aria-label="Simulated Linux Terminal">
+        <div class="panel-header terminal-header">
+          <div class="window-controls">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-amber"></span>
+            <span class="dot dot-green"></span>
+            <span class="terminal-title" id="terminal-title">student@coach: ~/workspace</span>
+          </div>
+          <div class="terminal-actions">
+            <span class="shortcut-hint">Ctrl+L Clear · Tab Hint · ↑↓ History</span>
+            <button class="btn btn-ghost btn-xs" id="copy-last-btn" title="Copy last executed command">Copy Last</button>
+            <button class="btn btn-ghost btn-xs" id="clear-term-btn" title="Clear terminal (Ctrl+L)">Clear</button>
+            <button class="btn btn-ghost btn-xs" id="reset-fs-btn" title="Reset virtual filesystem to initial state">Reset FS</button>
+          </div>
+        </div>
+
+        <!-- Command Anatomy Pill Bar -->
+        <div class="anatomy-bar" id="anatomy-bar">
+          <div class="anatomy-header">
+            <span class="anatomy-label">Command Anatomy</span>
+            <div class="anatomy-legend">
+              <span class="legend-item"><i class="swatch swatch-binary"></i>Binary</span>
+              <span class="legend-item"><i class="swatch swatch-flag"></i>Flag</span>
+              <span class="legend-item"><i class="swatch swatch-pattern"></i>Pattern</span>
+              <span class="legend-item"><i class="swatch swatch-path"></i>Path/Arg</span>
+              <span class="legend-item"><i class="swatch swatch-pipe"></i>Pipe/Op</span>
+              <span class="legend-item"><i class="swatch swatch-redirect"></i>Redirect</span>
+            </div>
+          </div>
+          <div class="anatomy-tokens" id="anatomy-tokens">
+            <span class="anatomy-empty">Run a command below to inspect its syntax tokens...</span>
+          </div>
+        </div>
+
+        <!-- Terminal Output Stream -->
+        <div class="terminal-output" id="terminal-output" tabindex="0"></div>
+
+        <!-- Tab Autocomplete Suggestions -->
+        <div class="autocomplete-bar" id="autocomplete-bar" aria-live="polite">
+          <span class="ac-hint">Tip: Type <code>help</code> for supported commands, or press <code>Tab</code> to autocomplete paths.</span>
+        </div>
+
+        <!-- Terminal Input Prompt -->
+        <form class="terminal-input-row" id="terminal-form" autocomplete="off">
+          <span class="prompt-label" id="terminal-prompt">student@coach:~/workspace$</span>
+          <div class="input-wrapper">
+            <input
+              type="text"
+              id="terminal-input"
+              class="terminal-input"
+              placeholder="Type a Linux command (e.g. ls -la)..."
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              autofocus
+            />
+          </div>
+          <button type="submit" class="btn btn-primary btn-xs run-btn">Run</button>
+        </form>
+      </section>
+
+      <!-- Right / Inspector Panel: Task Coach & Breakdown -->
+      <aside class="panel coach-panel" id="coach-panel" aria-label="Command Coach and Inspector">
+        <!-- Mode Tabs -->
+        <div class="panel-header coach-tabs-bar">
+          <div class="mode-tabs" role="tablist">
+            <button class="mode-tab active" id="tab-task" role="tab" aria-selected="true">Task Mode</button>
+            <button class="mode-tab" id="tab-explain" role="tab" aria-selected="false">Sandbox / Explain</button>
+          </div>
+          <span class="sandbox-badge" title="No real OS commands are ever executed">SIMULATED SANDBOX</span>
+        </div>
+
+        <div class="coach-scroll">
+          <!-- Dry-Run Safety Inspector / Hazard Card -->
+          <div class="safety-slot hidden" id="safety-inspector" aria-live="assertive"></div>
+
+          <!-- TASK MODE VIEW -->
+          <div id="task-mode-view">
+            <!-- Difficulty Filter -->
+            <div class="filter-row">
+              <span class="filter-label">Difficulty:</span>
+              <div class="filter-pills" id="difficulty-filters">
+                <button class="filter-pill active" data-diff="All">All</button>
+                <button class="filter-pill" data-diff="Beginner">Beginner</button>
+                <button class="filter-pill" data-diff="Intermediate">Intermediate</button>
+                <button class="filter-pill" data-diff="DevOps">DevOps</button>
+              </div>
+            </div>
+
+            <!-- Task Navigation -->
+            <div class="task-nav-row">
+              <button class="btn btn-ghost btn-xs" id="prev-task-btn">&larr; Prev</button>
+              <select id="task-select" class="task-select" aria-label="Select task"></select>
+              <button class="btn btn-ghost btn-xs" id="next-task-btn">Next &rarr;</button>
+            </div>
+
+            <!-- Active Task Card -->
+            <div class="card task-card" id="task-card">
+              <div class="task-card-top">
+                <span class="badge" id="task-diff-badge">Beginner</span>
+                <span class="task-xp-tag" id="task-xp-badge">+20 XP</span>
+                <span class="status-pill" id="task-status-pill">Pending</span>
+              </div>
+              <h2 class="task-title" id="task-title">Loading task...</h2>
+              <p class="task-prompt" id="task-prompt"></p>
+              <div class="task-context" id="task-context"></div>
+
+              <div class="task-controls">
+                <button class="btn btn-ghost btn-xs" id="hint-btn">Show Hint</button>
+                <button class="btn btn-ghost btn-xs" id="solution-btn">Reveal Solution</button>
+              </div>
+
+              <div class="hint-box hidden" id="hint-box"></div>
+              <div class="feedback-box hidden" id="task-feedback"></div>
+            </div>
+          </div>
+
+          <!-- SANDBOX / EXPLAIN MODE VIEW -->
+          <div id="explain-mode-view" class="hidden">
+            <div class="card explain-input-card">
+              <h2 class="section-title">Explain a Command or Ask How To</h2>
+              <p class="section-sub">Enter any Linux command (e.g. <code>grep -rn "ERROR" logs/</code>) or plain-English goal (e.g. <code>find all log files</code>).</p>
+              <form id="explain-form" class="explain-form">
+                <input
+                  type="text"
+                  id="explain-input"
+                  class="text-input"
+                  placeholder="Command or natural-language task..."
+                  spellcheck="false"
+                />
+                <button type="submit" class="btn btn-primary btn-sm">Analyze</button>
+              </form>
+              <div class="preset-chips" id="explain-presets">
+                <button type="button" class="chip" data-query='grep -rn "TODO" src/'>grep -rn "TODO" src/</button>
+                <button type="button" class="chip" data-query='find . -name "*.log"'>find . -name "*.log"</button>
+                <button type="button" class="chip" data-query="count errors in access log">count errors in log</button>
+                <button type="button" class="chip" data-query="chmod 777 scripts/deploy.sh">chmod 777 (hazard)</button>
+                <button type="button" class="chip" data-query="curl -s https://example.com/install.sh | sh">curl | sh (hazard)</button>
+              </div>
+            </div>
+
+            <div id="explain-output" class="explain-output"></div>
+          </div>
+
+          <!-- Flag-by-Flag Breakdown Section (Always updates for active/last command) -->
+          <section class="breakdown-section" id="flag-breakdown-section">
+            <div class="breakdown-header">
+              <h3>Flag-by-Flag Breakdown</h3>
+              <span class="breakdown-cmd" id="breakdown-cmd-label">No command inspected yet</span>
+            </div>
+            <div class="flag-cards" id="flag-cards">
+              <div class="empty-state">
+                Execute a command in the terminal or analyze one in Explain Mode to inspect every binary, flag, and path.
+              </div>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
