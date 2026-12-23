@@ -2,6 +2,8 @@
 
 An interactive, browser-based learning environment for practicing common Linux/Unix commands safely inside a simulated terminal—built with a single self-contained **HTML, CSS, and vanilla JavaScript** file.
 
+Try it here: https://svenmanimala.github.io/Web-Application-Development/
+
 ## Features
 
 - **Dark-Mode CLI Workspace**: Two-column layout (collapsible on mobile) with a charcoal/obsidian canvas (`#0b0f0d`), emerald accents (`#10b981` / `#34d399`), monospace terminal output, and a clean sans-serif coaching panel.
